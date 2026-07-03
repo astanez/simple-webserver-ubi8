@@ -1,21 +1,24 @@
-# Use the official Red Hat UBI8 minimal Python image
+# 1. Use the official Red Hat UBI8 Python image
 FROM registry.access.redhat.com/ubi8/python-39:latest
 
-# Set the working directory inside the container
+# 2. Temporarily switch to root to set up files and permissions
+USER 0
+
+# 3. Set the working directory
 WORKDIR /app
 
-# Copy application files
+# 4. Copy application files
 COPY app.py .
 
-# OpenShift uses arbitrary user IDs, so we ensure the group permissions match
+# 5. Set correct ownership and permissions for OpenShift
 RUN chown -R 1001:0 /app && \
     chmod -R g=u /app
 
-# Expose the application port
+# 6. Expose the application port
 EXPOSE 8080
 
-# Switch to the non-root user
+# 7. Switch BACK to the non-root user for security
 USER 1001
 
-# Command to run the application
+# 8. Command to run the application
 CMD ["python3", "app.py"]
